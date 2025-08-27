@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <div style={{ padding: 16 }}>
           <button onClick={toggleTheme} style={{ marginBottom: 12 }}>
-            Switch to {theme === "light" ? "Dark" : "Light"} Mode
+            Toggle Theme (Light/Dark)
           </button>
           {children}
         </div>
