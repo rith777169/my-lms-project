@@ -1,3 +1,5 @@
+// feature: tabs builder (add/remove/edit + output)
+
 "use client";
 import { useEffect, useState } from "react";
 
