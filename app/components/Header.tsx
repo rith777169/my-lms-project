@@ -14,7 +14,8 @@ export default function Header() {
         borderBottom: "1px solid #eee",
       }}
     >
-      <div><strong>Student #: 21134584</strong></div>
+      <div><strong>Student #: 21134584 • Sodararith</strong></div>
+
 
       <nav aria-label="Main" style={{ position: "relative" }}>
         <button
