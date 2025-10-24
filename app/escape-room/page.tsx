@@ -16,8 +16,7 @@ const STAGES: Stage[] = [
     title: "Format Code Correctly",
     instructions:
       "Fix the indentation and missing semicolon in this tiny JS snippet so it’s valid:\n\nfunction add(a,b){\nreturn a+b\n}\n",
-    placeholder:
-      "function add(a, b) {\n  return a + b;\n}\n",
+    placeholder: "function add(a, b) {\n  return a + b;\n}\n",
     validator: (s) => {
       const ok = /function\s+add\(\s*a\s*,\s*b\s*\)\s*\{\s*return\s+a\s*\+\s*b\s*;\s*\}/m.test(s.trim());
       return ok ? { ok } : { ok, message: "Still not valid/clean enough." };
@@ -26,8 +25,7 @@ const STAGES: Stage[] = [
   {
     id: "debug",
     title: "Click the Bug to Debug",
-    instructions:
-      "Click the 🐛 icon to ‘fix’ the bug. (Simulates a simple debugging step.)",
+    instructions: "Click the 🐛 icon to ‘fix’ the bug. (Simulates a simple debugging step.)",
     validator: (s) => ({ ok: s.trim() === "bug-fixed", message: "Click the bug icon!" }),
   },
   {
@@ -38,9 +36,7 @@ const STAGES: Stage[] = [
     placeholder: "for (let i=0;i<=1000;i++){ /* output i */ }",
     validator: (s) => {
       const cleaned = s.replace(/\s/g, "").toLowerCase();
-      const ok =
-        cleaned.includes("for(leti=0;i<=1000;i++)") ||
-        cleaned.includes("for(i=0;i<=1000;i++)");
+      const ok = cleaned.includes("for(leti=0;i<=1000;i++)") || cleaned.includes("for(i=0;i<=1000;i++)");
       return ok ? { ok } : { ok, message: "Show a loop up to 1000 inclusive." };
     },
   },
@@ -48,7 +44,7 @@ const STAGES: Stage[] = [
     id: "transform",
     title: "Transform CSV → JSON",
     instructions:
-      "Given CSV:\nname,age\nAna,20\nBen,21\n\nProvide JSON array: [{\"name\":\"Ana\",\"age\":20},{\"name\":\"Ben\",\"age\":21}]",
+      'Given CSV:\nname,age\nAna,20\nBen,21\n\nProvide JSON array: [{"name":"Ana","age":20},{"name":"Ben","age":21}]',
     placeholder: '[{"name":"Ana","age":20},{"name":"Ben","age":21}]',
     validator: (s) => {
       try {
@@ -63,28 +59,25 @@ const STAGES: Stage[] = [
 ];
 
 export default function EscapeRoom() {
-  const [seconds, setSeconds] = useState<number>(300); // manual timer: 5 minutes
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [seconds, setSeconds] = useState<number>(300);
+  const [activeIdx, setActiveIdx] = useState<number>(0);
   const [inputs, setInputs] = useState<Record<StageKey, string>>({
     format: STAGES[0].placeholder ?? "",
     debug: "",
     numbers: STAGES[2].placeholder ?? "",
     transform: STAGES[3].placeholder ?? "",
-  } as any);
+  });
   const [done, setDone] = useState<Record<StageKey, boolean>>({
     format: false,
     debug: false,
     numbers: false,
     transform: false,
-  } as any);
-  const [bgLoaded, setBgLoaded] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saveMsg, setSaveMsg] = useState("");
+  });
+  const [saving, setSaving] = useState<boolean>(false);
+  const [saveMsg, setSaveMsg] = useState<string>("");
 
-  // 👇 Feature flag: enable save only when NEXT_PUBLIC_ENABLE_SAVE=true
   const canSave = process.env.NEXT_PUBLIC_ENABLE_SAVE === "true";
 
-  // timer tick
   useEffect(() => {
     if (seconds <= 0) return;
     const t = setInterval(() => setSeconds((s) => s - 1), 1000);
@@ -95,7 +88,6 @@ export default function EscapeRoom() {
   const allCleared = useMemo(() => Object.values(done).every(Boolean), [done]);
   const timeDisplay = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-  // complete check for current stage
   const check = () => {
     const v = stage.validator(inputs[stage.id] ?? "");
     if (v.ok) {
@@ -126,11 +118,12 @@ export default function EscapeRoom() {
         body: JSON.stringify({ inputs, done, secondsLeft: seconds, mode: "escape-room" }),
       });
       if (!res.ok) throw new Error(await res.text());
-      const data = await res.json();
+      const data: { id: number } = await res.json();
       setSaveMsg(`Saved record #${data.id}`);
       console.log("[metric] progress.create", { mode: "escape-room", secondsLeft: seconds });
-    } catch (e: any) {
-      setSaveMsg(`Save failed: ${e.message}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Unknown error";
+      setSaveMsg(`Save failed: ${message}`);
     } finally {
       setSaving(false);
     }
@@ -155,12 +148,15 @@ export default function EscapeRoom() {
   return (
     <main>
       <div style={container} aria-label="Escape Room" role="region">
-        <img src="/escape-bg.jpg" alt="Escape room background" style={{ display: "none" }} onLoad={() => setBgLoaded(true)} />
         <div style={overlay}>
           <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
             <strong>⏱ Timer:</strong> <span aria-live="polite">{timeDisplay}</span>
-            <button onClick={() => setSeconds((s) => s + 60)} style={{ marginLeft: "auto" }} aria-label="Add 60 seconds">+60s</button>
-            <button onClick={() => setSeconds((s) => Math.max(0, s - 60))} aria-label="Minus 60 seconds">-60s</button>
+            <button onClick={() => setSeconds((s) => s + 60)} style={{ marginLeft: "auto" }} aria-label="Add 60 seconds">
+              +60s
+            </button>
+            <button onClick={() => setSeconds((s) => Math.max(0, s - 60))} aria-label="Minus 60 seconds">
+              -60s
+            </button>
           </div>
 
           {!canSave && (
@@ -193,7 +189,9 @@ export default function EscapeRoom() {
             <p style={{ whiteSpace: "pre-wrap" }}>{stage.instructions}</p>
 
             {stage.id === "debug" ? (
-              <button onClick={clickBug} aria-label="Click bug" style={{ fontSize: 18, marginTop: 8 }}>🐛 Fix bug</button>
+              <button onClick={clickBug} aria-label="Click bug" style={{ fontSize: 18, marginTop: 8 }}>
+                🐛 Fix bug
+              </button>
             ) : (
               <textarea
                 value={inputs[stage.id] ?? ""}
@@ -205,9 +203,13 @@ export default function EscapeRoom() {
             )}
 
             <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-              <button onClick={prev} disabled={activeIdx === 0}>Prev</button>
+              <button onClick={prev} disabled={activeIdx === 0}>
+                Prev
+              </button>
               <button onClick={check}>Check</button>
-              <button onClick={next} disabled={activeIdx === STAGES.length - 1}>Next</button>
+              <button onClick={next} disabled={activeIdx === STAGES.length - 1}>
+                Next
+              </button>
               <button
                 onClick={saveProgress}
                 disabled={saving || !canSave}
@@ -220,7 +222,7 @@ export default function EscapeRoom() {
           </section>
 
           <div role="status" aria-live="polite" style={{ marginTop: 10 }}>
-            {allCleared ? "🎉 All stages cleared! You escaped!" : (seconds <= 0 ? "💥 Time up! Try again." : null)}
+            {allCleared ? "🎉 All stages cleared! You escaped!" : seconds <= 0 ? "💥 Time up! Try again." : null}
           </div>
         </div>
       </div>

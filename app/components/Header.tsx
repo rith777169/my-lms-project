@@ -1,57 +1,95 @@
 "use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 export default function Header() {
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header
       style={{
+        background: "#111",
+        color: "#fff",
+        padding: "12px 16px",
         display: "flex",
-        justifyContent: "space-between",
         alignItems: "center",
-        padding: 12,
-        borderBottom: "1px solid #eee",
+        justifyContent: "space-between",
       }}
     >
-      <div><strong>Student #: 21134584 • Sodararith</strong></div>
+      <strong>My LMS</strong>
 
+      <button
+        onClick={() => setMenuOpen((v) => !v)}
+        aria-label="Toggle navigation"
+        style={{
+          background: "transparent",
+          color: "#fff",
+          border: "1px solid #444",
+          borderRadius: 6,
+          padding: "4px 8px",
+        }}
+      >
+        ☰
+      </button>
 
-      <nav aria-label="Main" style={{ position: "relative" }}>
-        <button
-          aria-label="Menu"
-          onClick={() => setOpen(!open)}
-          id="burger"
+      {menuOpen && (
+        <nav
+          role="menu"
           style={{
-            width: 34, height: 34, border: "1px solid #ddd", borderRadius: 6,
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            transition: "transform 200ms",
-            transform: open ? "rotate(90deg)" : "rotate(0deg)", // CSS transform
+            position: "absolute",
+            top: 60,
+            right: 16,
+            background: "#222",
+            borderRadius: 8,
+            padding: 8,
+            boxShadow: "0 2px 6px rgba(0,0,0,0.4)",
           }}
         >
-          <div style={{ width: 16, height: 2, background: "#333" }} />
-        </button>
-
-        {open && (
-          <div
-            role="menu"
-            style={{
-              position: "absolute", right: 0, top: 42,
-              border: "1px solid #ddd", background: "#fff",
-              padding: 8, borderRadius: 8, minWidth: 120,
-            }}
-          >
-            <a href="/" role="menuitem" style={{ display: "block", padding: 6 }}>Home</a>
-            <a href="/about" role="menuitem" style={{ display: "block", padding: 6 }}>About</a>
-          </div>
-        )}
-      </nav>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            <li>
+              <Link
+                href="/"
+                role="menuitem"
+                style={{
+                  display: "block",
+                  padding: "6px 10px",
+                  background: pathname === "/" ? "#333" : "transparent",
+                }}
+              >
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/escape-room"
+                role="menuitem"
+                style={{
+                  display: "block",
+                  padding: "6px 10px",
+                  background: pathname === "/escape-room" ? "#333" : "transparent",
+                }}
+              >
+                Escape Room
+              </Link>
+            </li>
+            {/* External links can use <a> */}
+            <li>
+              <a
+                href="https://nextjs.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                role="menuitem"
+                style={{ display: "block", padding: "6px 10px" }}
+              >
+                Next.js Docs ↗
+              </a>
+            </li>
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }
-
-<a href="/escape-room" role="menuitem" style={{ display: "block", padding: 6 }}>
-  Escape Room
-</a>
-
-// ChatGPT is used to assist in code generation.
