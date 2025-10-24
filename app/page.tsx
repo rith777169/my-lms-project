@@ -229,3 +229,6 @@ export default function Home() {
 function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+
+
+// ChatGPT is used to assist in code generation.

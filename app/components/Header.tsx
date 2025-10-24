@@ -49,3 +49,9 @@ export default function Header() {
     </header>
   );
 }
+
+<a href="/escape-room" role="menuitem" style={{ display: "block", padding: 6 }}>
+  Escape Room
+</a>
+
+// ChatGPT is used to assist in code generation.
